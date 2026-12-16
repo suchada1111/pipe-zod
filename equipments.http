@@ -1,0 +1,74 @@
+@host = http://localhost:3000/v1
+
+### [ปกติ 1] ดึงรายการอุปกรณ์ทั้งหมด (200)
+GET {{host}}/equipments?page=1&limit=5
+
+### [ปกติ 2] ค้นหาอุปกรณ์ (200)
+GET {{host}}/equipments/search?q=a
+
+### [ปกติ 3] ดูรายละเอียดอุปกรณ์รายชิ้น (200)
+GET {{host}}/equipments/1
+
+### [ปกติ 4] เพิ่มอุปกรณ์ใหม่ (201)
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "ชุดบอร์ด Arduino Uno R4",
+  "category": "iot",
+  "status": "available",
+  "pricePerDay": 150,
+  "year": 2567
+}
+
+### [ปกติ 5] แก้ไขข้อมูลอุปกรณ์ (200)
+PATCH {{host}}/equipments/1
+Content-Type: application/json
+
+{
+  "pricePerDay": 200
+}
+
+### [ปกติ 6] ลบอุปกรณ์ (204)
+DELETE {{host}}/equipments/1
+
+### [Error 1] page เป็น 0 (400)
+GET {{host}}/equipments?page=0
+
+### [Error 2] limit เกิน 50 (400)
+GET {{host}}/equipments?limit=99
+
+### [Error 3] category ไม่อยู่ในรายการ (400)
+GET {{host}}/equipments?category=unknown_cat
+
+### [Error 4] ผิดกฎ .refine: status เป็น repair แต่ pricePerDay ไม่ใช่ 0 (400)
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "โปรเจกเตอร์ Epson",
+  "category": "av",
+  "status": "repair",
+  "pricePerDay": 500,
+  "year": 2566
+}
+
+### [Error 5] ชื่อว่างหลัง trim และปี พ.ศ. อยู่นอกช่วง 2550-2569 (400)
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "   ",
+  "category": "av",
+  "status": "available",
+  "pricePerDay": 300,
+  "year": 2540
+}
+
+### [Error 6] PATCH ส่ง Body ว่าง {} และแอบส่ง id (400)
+PATCH {{host}}/equipments/2
+Content-Type: application/json
+
+{
+  "id": 99
+}

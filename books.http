@@ -1,0 +1,60 @@
+@host = http://localhost:3000/v1
+
+### 1. ดึงรายการหนังสือแบบแบ่งหน้า (ต้องได้ 200, data 3 รายการ, totalPages: 4)
+GET {{host}}/books?page=1&limit=3
+
+### 2. page เป็น 0 (ต้องได้ 400, field: page)
+GET {{host}}/books?page=0
+
+### 3. limit เกิน 50 (ต้องได้ 400, field: limit)
+GET {{host}}/books?limit=100
+
+### 4. category ไม่อยู่ในรายการ (ต้องได้ 400, field: category)
+GET {{host}}/books?category=unknown
+
+### 5. ค้นหาโดยไม่ระบุคำค้น q (ต้องได้ 400)
+GET {{host}}/books/search?q=
+
+### 6. สร้างหนังสือโดยไม่ส่ง title และ price ติดลบ (ต้องได้ 400, errors 2 รายการ)
+POST {{host}}/books
+Content-Type: application/json
+
+{
+  "author": "ผู้ทดสอบ",
+  "category": "programming",
+  "price": -50,
+  "year": 2567
+}
+
+### 7. สร้างหนังสือพร้อมแอบส่ง id: 1 (ต้องได้ 201, id ถูกตัดทิ้งและได้ id ใหม่)
+POST {{host}}/books
+Content-Type: application/json
+
+{
+  "id": 1,
+  "title": "หนังสือแทรกแซงรหัส",
+  "author": "ผู้ทดสอบ",
+  "category": "programming",
+  "price": 300,
+  "year": 2567
+}
+
+### 8. แก้ไขหนังสือด้วย Body ว่าง {} (ต้องได้ 400)
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{}
+
+### 9. แก้ไขหนังสือโดยแอบส่ง id (ต้องได้ 400, errors 2 รายการ)
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{
+  "id": 99
+}
+
+### 10. ดึงข้อมูลด้วย id ที่ไม่ใช่ตัวเลข (ต้องได้ 400 จาก ParseIntPipe)
+GET {{host}}/books/abc
+
+### 11. ดึงข้อมูลด้วย id ที่ไม่มีในระบบ (ต้องได้ 404)
+GET {{host}}/books/99

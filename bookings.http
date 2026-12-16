@@ -1,0 +1,77 @@
+@host = http://localhost:3000/v1
+
+### [ปกติ 1] ดึงรายการจองห้องประชุมทั้งหมด (200)
+GET {{host}}/bookings?page=1&limit=5
+
+### [ปกติ 2] ค้นหารายการจอง (200)
+GET {{host}}/bookings/search?q=R301
+
+### [ปกติ 3] ดูรายละเอียดการจองรายรายการ (200)
+GET {{host}}/bookings/1
+
+### [ปกติ 4] สร้างรายการจองใหม่ (201)
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R301",
+  "bookedBy": "สุชาดา",
+  "date": "2026-12-20",
+  "startHour": 13,
+  "hours": 2
+}
+
+### [ปกติ 5] แก้ไขข้อมูลการจอง (200)
+PATCH {{host}}/bookings/1
+Content-Type: application/json
+
+{
+  "bookedBy": "สุชาดา (อัปเดต)"
+}
+
+### [ปกติ 6] ยกเลิกการจอง (204)
+DELETE {{host}}/bookings/1
+
+### [Error 1] room ไม่อยู่ในรายการที่กำหนด (400)
+GET {{host}}/bookings?room=R999
+
+### [Error 2] date ไม่มีอยู่จริงในปฏิทิน (400)
+GET {{host}}/bookings?date=2026-02-31
+
+### [Error 3] ผิดกฎ .refine: เริ่ม 18:00 จอง 3 ชม. สิ้นสุด 21:00 เกิน 20:00 (400)
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R301",
+  "bookedBy": "สมชาย ใจดี",
+  "date": "2026-12-20",
+  "startHour": 18,
+  "hours": 3
+}
+
+### [Error 4] POST วันที่ไม่มีอยู่จริงตามปฏิทิน (400)
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R302",
+  "bookedBy": "สมหญิง",
+  "date": "2026-02-31",
+  "startHour": 10,
+  "hours": 2
+}
+
+### [Error 5] PATCH ส่ง Body ว่าง {} (400)
+PATCH {{host}}/bookings/2
+Content-Type: application/json
+
+{}
+
+### [Error 6] PATCH แอบส่ง id เข้ามาแก้ไข (400)
+PATCH {{host}}/bookings/2
+Content-Type: application/json
+
+{
+  "id": 999
+}

@@ -1,0 +1,78 @@
+@host = http://localhost:3000/v1
+
+### [ปกติ 1] ดึงรายการอาหารทั้งหมดและกรองราคา (200)
+GET {{host}}/menus?page=1&limit=5&maxPrice=100
+
+### [ปกติ 2] ค้นหารายการอาหาร (200)
+GET {{host}}/menus/search?q=ข้าว
+
+### [ปกติ 3] ดูรายละเอียดอาหารรายจาน (200)
+GET {{host}}/menus/1
+
+### [ปกติ 4] เพิ่มเมนูอาหารใหม่ (201)
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "ข้าวผัดกะเพราหมูกรอบ",
+  "shop": "ครัวแม่โจ้",
+  "category": "rice",
+  "price": 55,
+  "spicyLevel": 3
+}
+
+### [ปกติ 5] แก้ไขราคาอาหาร (200)
+PATCH {{host}}/menus/1
+Content-Type: application/json
+
+{
+  "price": 60
+}
+
+### [ปกติ 6] ลบรายการอาหาร (204)
+DELETE {{host}}/menus/1
+
+### [Error 1] maxPrice ติดลบ (400)
+GET {{host}}/menus?maxPrice=-50
+
+### [Error 2] page ไม่ใช่ตัวเลข (400)
+GET {{host}}/menus?page=abc
+
+### [Error 3] ผิดกฎ .refine: หมวด drink แต่ spicyLevel ไม่ใช่ 0 (400)
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "ชาเขียวเย็น",
+  "shop": "ร้านน้ำป้าณี",
+  "category": "drink",
+  "price": 35,
+  "spicyLevel": 3
+}
+
+### [Error 4] ราคาต่ำกว่า 10 บาท และ spicyLevel เกิน 5 (400)
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "ข้าวกะเพรา",
+  "shop": "ร้านตามสั่ง",
+  "category": "rice",
+  "price": 5,
+  "spicyLevel": 10
+}
+
+### [Error 5] PATCH ส่ง Body ว่าง {} (400)
+PATCH {{host}}/menus/2
+Content-Type: application/json
+
+{}
+
+### [Error 6] PATCH แอบส่ง id เข้ามาแก้ไข (400)
+PATCH {{host}}/menus/2
+Content-Type: application/json
+
+{
+  "id": 500,
+  "price": 60
+}
